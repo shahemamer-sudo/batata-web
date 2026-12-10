@@ -873,11 +873,12 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let AC;function ac(){if(window.__acOff)return window.__acOff;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state=="suspended")AC.resume()}catch(e){}return AC}
+window.__acWarm=function(){try{ac()}catch(e){}};
 function beep(f,d,t="sine",v=.15){if(window.__sfx&&window.__sfx("b"+f+"_"+d+"_"+t+"_"+v))return;try{const A=ac(),o=A.createOscillator(),g=A.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(A.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,A.currentTime+d);o.stop(A.currentTime+d)}catch(e){}}
 /* answer sounds, the classic way: ding-ding (the first note rings on under the second, so it flows), uh-oh, slide-whistle skip */
 /* in the Android app, __sfx plays these through the phone's own sound player */
 function sfxOk(){if(window.__sfx&&window.__sfx("ok"))return;try{const A=ac(),t=A.currentTime+.01,o=A.createGain();o.gain.value=1;o.connect(A.destination);
-    [[1318.5,0],[1760,.11]].forEach(([f,dt])=>{const b=t+dt;[[1,"triangle",.55],[2,"sine",.12],[3,"sine",.05]].forEach(([m,ty,v])=>{const s=A.createOscillator(),g=A.createGain();s.type=ty;s.frequency.value=f*m;
+    [[1046.5,0],[1396.9,.11]].forEach(([f,dt])=>{const b=t+dt;[[1,"triangle",.55],[2,"sine",.12],[3,"sine",.05]].forEach(([m,ty,v])=>{const s=A.createOscillator(),g=A.createGain();s.type=ty;s.frequency.value=f*m;
       g.gain.setValueAtTime(0,b);g.gain.linearRampToValueAtTime(dt?v:v*.85,b+.008);g.gain.exponentialRampToValueAtTime(.0008,b+(dt?.85:.5));s.connect(g);g.connect(o);s.start(b);s.stop(b+(dt?.9:.55))})})
   }catch(e){}}
 function sfxNo(){if(window.__sfx&&window.__sfx("no"))return;try{const A=ac(),t=A.currentTime+.01,o=A.createGain(),lp=A.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1100;o.gain.value=1;lp.connect(o);o.connect(A.destination);
