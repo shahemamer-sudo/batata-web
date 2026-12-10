@@ -1486,7 +1486,7 @@ function setLv(l){const e=$("lv");e.hidden=l<0;if(l<0)return;e.className="lv l"+
 function drawClocks(){D.C.forEach((p,i)=>{const v=Math.max(0,D.time[i]);$("k"+i+"t").textContent=v.toFixed(1);$("k"+i+"m").style.width=(v/D.T*100)+"%";
   const k=$("k"+i);k.classList.toggle("live",D.act==i&&!D.out[i]);k.classList.toggle("low",v<10&&!D.out[i]);k.classList.toggle("out",D.out[i]);$("k"+i+"s").textContent=p.sc(D.got[i])})}
 function loop(now){if(!D.run)return;const dt=(now-D.last)/1000;D.last=now;
-  if(D.grace&&now>=D.grace){D.grace=0;V.base=fresh().T;$("stage").classList.remove("swap")}
+  if(D.grace&&now>=D.grace){D.grace=0;$("stage").classList.remove("swap");setTimeout(()=>hear(),0)}
   if(!D.grace)D.time[D.act]-=dt;
   if(!D.lock&&D.q&&D.q[0].startsWith("zoom:"))zoomTo((now-D.qStart)/1000);
   if(!D.lock&&D.q&&D.q[0].startsWith("blur:"))blurTo((now-D.qStart)/1000);
@@ -1629,7 +1629,9 @@ function closest(N,opts){N=N.map(t=>/[\u0621-\u064A]/.test(t)?trAr(t):t);const s
     for(let size=Math.max(1,k-1);size<=k+1;size++)for(let i=0;i+size<=N.length;i++){const w=PHN(N.slice(i,i+size).join(""));if(!w)continue;b=Math.max(b,1-lev(w,c)/Math.max(w.length,c.length))}return b};
   const r=opts.map(o=>[o,sc(o)]).sort((a,b)=>b[1]-a[1]);return r.length&&r[0][1]>=.6&&(r.length<2||r[0][1]-r[1][1]>=.15)?r[0][0]:null}
 function hear(fin){if(D&&D.ruleWait){V.base=fresh().T;return}if(!D||!D.run)return;const {T,N}=fresh(),txt=N.join(" ");
-  if(D.grace){V.base=T;return}
+  /* the half second after the turn passes: the previous player's words were set aside at the switch;
+     the new player's words are kept (not thrown away) and judged as soon as the half second ends */
+  if(D.grace)return;
   if(txt&&FORFEIT(txt)){V.base=T;stopSound();D.lock=0;beep(200,.7,"sawtooth",.12);knockOut(D.act,"forfeit");return}
   if(D.lock)return;
   const J=D.q&&D.q[3]&&D.q[3].judge;
