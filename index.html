@@ -1493,7 +1493,7 @@ function loop(now){if(!D.run)return;const dt=(now-D.last)/1000;D.last=now;
   if(!D.lock&&D.q&&D.q[0].startsWith("who:")){const n=1+Math.floor((now-D.qStart)/3000);if(D.wlN!==n){D.wlN=n;document.querySelectorAll("#clue .wl").forEach(e=>{e.hidden=+e.dataset.i>=n});fitClue()}}
   if(!D.lock&&D.flash&&!D.flashDone&&now-D.qStart>D.flash){D.flashDone=true;afterFlash()}
   if(D.lock){$("penT").textContent=Math.max(1,Math.ceil((D.lock-now)/1000))}
-  if(D.lock&&now>D.lock){D.lock=0;$("stage").classList.remove("pen");newClue()}
+  if(D.lock&&now>D.lock){D.lock=0;$("stage").classList.remove("pen");newClue();D.noPassUntil=now+1500}
   if(D.time[D.act]<=0){D.time[D.act]=0;if(!D.ot)D.ot=now+900;else if(now>=D.ot){D.ot=0;knockOut(D.act);if(!D.run)return}}
   drawClocks();raf=requestAnimationFrame(loop)}
 function knockOut(i,why){D.out[i]=true;D.run=false;D.grace=0;cancelAnimationFrame(raf);stopSound();beep(140,.5,"sawtooth",.12);flash("no");drawClocks();
@@ -1654,7 +1654,8 @@ function hear(fin){if(D&&D.ruleWait){V.base=fresh().T;return}if(!D||!D.run)retur
     if(u){V.base=T;doPass(`${u} was already used`);return}}
   /* sound-alikes of "pass" (bus, bass…) don't count when that word is part of the answer, e.g. "bus driver" */
   const aw=new Set(tk(D.q[1].replace(/\//g," "))),pn=X=>X.filter(t=>!aw.has(t)&&(PASSW.includes(t)||["باس","باص","بص","بس","عدي","تخطي","التالي","سكيب"].includes(t))).length;
-  if(pn(T)>pn(V.base)||pn(T.slice(V.base.length))>0){V.base=T;doPass()}}
+  /* a "skip" heard in the first 1.5 s of a fresh clue after a penalty is a late echo of the last one, not a new skip */
+  if(pn(T)>pn(V.base)||pn(T.slice(V.base.length))>0){V.base=T;if(!(D.noPassUntil&&performance.now()<D.noPassUntil))doPass()}}
 /* the forfeit phrase: the player whose turn it is gives up this duel */
 const FORFEIT=t=>(" "+String(t).toLowerCase().replace(/[’']/g,"").replace(/[^a-z ]/g," ").replace(/\bi ?m\b/g,"i am").replace(/\s+/g," ")+" ").includes(" i give up ");
 /* the bar shows exactly what the mic last picked up, newest words kept in view */
